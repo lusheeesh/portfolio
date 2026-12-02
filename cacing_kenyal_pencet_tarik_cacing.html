@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cacing Kenyal - Pencet & Tarik</title>
+  <!-- Google Fonts: Fredoka untuk judul bermain-main & Plus Jakarta Sans untuk kontrol UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & PALET ALAS MEJA EDITORIAL HANGAT (WARM DESK-MAT)
+       ========================================================================== */
+    :root {
+      --bg-paper: #F6F2E9;
+      --bg-grid: rgba(29, 26, 23, 0.055);
+      --surface-panel: rgba(255, 252, 245, 0.92);
+      --surface-chip: #EFE9DC;
+      --surface-chip-hover: #E5DEC9;
+      --ink-primary: #1D1A17;
+      --ink-muted: #655E54;
+      --border-crisp: #D5CEBE;
+      --border-strong: #1D1A17;
+      --accent-coral: #D95338;
+      --accent-coral-soft: #FBE9E5;
+      --accent-olive: #3C7A57;
+      --accent-olive-soft: #E5F2EB;
+      --shadow-tactile: 0 3px 0 #1D1A17;
+      --shadow-dock: 0 10px 28px rgba(29, 26, 23, 0.12);
+    }
+
+    /* Reset & Ergonomi Sentuh Mobile-First */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Struktur Viewport Penuh */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      background-image:
+        radial-gradient(var(--bg-grid) 1.5px, transparent 1.5px);
+      background-size: 22px 22px;
+    }
+
+    /* Kanvas Fisika Interaktif */
+    #worm-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+      z-index: 1;
+    }
+
+    #worm-canvas.is-grabbing {
+      cursor: grabbing;
+    }
+
+    /* Header Melayang Ringkas */
+    .top-bar {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: max(12px, env(safe-area-inset-top)) 14px 8px;
+      pointer-events: none;
+    }
+
+    .brand-badge {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-panel);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 7px 13px;
+      box-shadow: 0 3px 0 var(--border-strong);
+      backdrop-filter: blur(8px);
+    }
+
+    .brand-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent-coral);
+      border: 1.5px solid var(--border-strong);
+      flex-shrink: 0;
+      transition: background-color 0.25s ease;
+    }
+
+    .brand-title {
+      font-family: 'Fredoka', cursive, sans-serif;
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+      margin: 0;
+      color: var(--ink-primary);
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin: 1px 0 0;
+    }
+
+    .top-actions {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Tombol Taktil Universal (Minimal 44px x 44px) */
+    .btn-tactile {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-panel);
+      color: var(--ink-primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--border-strong);
+      transition: transform 0.1s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.15s ease, box-shadow 0.1s ease;
+      backdrop-filter: blur(8px);
+    }
+
+    .btn-tactile:hover {
+      background: #FFFFFF;
+    }
+
+    .btn-tactile:active {
+      transform: translateY(2px) scale(0.96);
+      box-shadow: 0 1px 0 var(--border-strong);
+    }
+
+    .btn-tactile[aria-pressed="true"] {
+      background: var(--accent-coral);
+      color: #FFFDF9;
+    }
+
+    .btn-tactile.is-olive[aria-pressed="true"] {
+      background: var(--accent-olive);
+      color: #FFFDF9;
+    }
+
+    .btn-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* Lencana Status Melayang (Petunjuk Interaksi & Meteran Melar) */
+    .status-strip {
+      position: relative;
+      z-index: 8;
+      display: flex;
+      justify-content: center;
+      padding: 0 14px;
+      pointer-events: none;
+    }
+
+    .hint-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 252, 245, 0.86);
+      border: 1px solid var(--border-crisp);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      backdrop-filter: blur(6px);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .stretch-meter {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: var(--accent-coral);
+    }
+
+    .stretch-bar-wrap {
+      width: 48px;
+      height: 7px;
+      background: var(--surface-chip);
+      border-radius: 999px;
+      border: 1px solid var(--border-crisp);
+      overflow: hidden;
+    }
+
+    .stretch-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-coral);
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    /* Dock Kontrol Bawah Ramah Jempol */
+    .bottom-dock-wrap {
+      position: relative;
+      z-index: 10;
+      padding: 8px 12px max(12px, env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .bottom-dock {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 640px;
+      background: var(--surface-panel);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 10px;
+      box-shadow: var(--shadow-dock), 0 4px 0 var(--border-strong);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    /* Baris Pemilih Varian Cacing */
+    .skin-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .skin-btn {
+      min-height: 44px;
+      padding: 6px 6px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border-crisp);
+      background: var(--surface-chip);
+      color: var(--ink-primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .skin-btn:hover {
+      background: var(--surface-chip-hover);
+    }
+
+    .skin-btn:active {
+      transform: scale(0.96);
+    }
+
+    .skin-btn[aria-checked="true"] {
+      background: #FFFDF9;
+      border: 2px solid var(--border-strong);
+      box-shadow: 0 2px 0 var(--border-strong);
+    }
+
+    .skin-swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .skin-swatch::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 3px;
+      width: 6px;
+      height: 4px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.75);
+    }
+
+    .skin-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    /* Baris Kontrol Fisika & Aksi */
+    .control-row {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-dock {
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border-strong);
+      background: #FFFDF9;
+      color: var(--ink-primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 2px 0 var(--border-strong);
+      transition: transform 0.1s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-dock:active {
+      transform: translateY(1px) scale(0.96);
+      box-shadow: 0 1px 0 var(--border-strong);
+    }
+
+    .btn-dock.is-active-coral {
+      background: var(--accent-coral);
+      color: #FFFDF9;
+    }
+
+    .btn-dock.is-active-olive {
+      background: var(--accent-olive);
+      color: #FFFDF9;
+    }
+
+    .btn-reset {
+      min-width: 44px;
+      padding: 0 12px;
+      background: var(--surface-chip);
+    }
+
+    /* Toast Notifikasi Singkat */
+    .toast-msg {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: var(--ink-primary);
+      color: #FFFDF9;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 30;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .toast-msg.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Peningkatan Tata Letak Tablet & Desktop (min-width: 768px) */
+    @media (min-width: 768px) {
+      .top-bar {
+        padding: 18px 24px 8px;
+      }
+
+      .brand-title {
+        font-size: 1.28rem;
+      }
+
+      .brand-sub {
+        font-size: 0.78rem;
+      }
+
+      .bottom-dock-wrap {
+        padding: 10px 24px 20px;
+      }
+
+      .bottom-dock {
+        padding: 12px 14px;
+        gap: 10px;
+      }
+
+      .skin-btn {
+        flex-direction: row;
+        gap: 8px;
+        font-size: 0.8rem;
+        padding: 6px 10px;
+      }
+
+      .btn-dock {
+        font-size: 0.84rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <!-- Kanvas Interaktif Cacing Kenyal -->
+    <canvas id="worm-canvas" aria-label="Area bermain cacing kenyal yang bisa dipencet dan ditarik"></canvas>
+
+    <!-- Header Atas -->
+    <header class="top-bar">
+      <div class="brand-badge">
+        <span class="brand-dot" id="brand-dot"></span>
+        <div>
+          <h1 class="brand-title">Cacing Kenyal</h1>
+          <p class="brand-sub">Pencet-pencet &amp; tarik sepuasnya</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button
+          type="button"
+          id="btn-sound"
+          class="btn-tactile is-olive"
+          aria-pressed="true"
+          aria-label="Suara efek karet"
+          title="Suara Efek Karet"
+        >
+          <svg id="icon-sound-on" class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="icon-sound-off" class="btn-icon" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <span id="sound-label">Suara</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Strip Petunjuk & Indikator Kelenturan -->
+    <div class="status-strip">
+      <div class="hint-pill" id="hint-pill">
+        <span id="hint-text">Ketuk untuk memencet, tahan &amp; geser untuk menarik</span>
+        <span class="stretch-meter" id="stretch-meter" style="display:none;">
+          <span id="stretch-percent">100%</span>
+          <span class="stretch-bar-wrap">
+            <span class="stretch-bar-fill" id="stretch-bar-fill"></span>
+          </span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Toast Umpan Balik -->
+    <div class="toast-msg" id="toast-msg" role="status" aria-live="polite"></div>
+
+    <!-- Dock Kontrol Bawah -->
+    <section class="bottom-dock-wrap" aria-label="Kontrol Cacing Kenyal">
+      <div class="bottom-dock">
+        <!-- Pilihan Varian Cacing -->
+        <div class="skin-row" role="radiogroup" aria-label="Pilih jenis cacing">
+          <button type="button" class="skin-btn" role="radio" aria-checked="true" data-skin="tanah">
+            <span class="skin-swatch" style="background: #E87A6D;"></span>
+            <span class="skin-label">Cacing Tanah</span>
+          </button>
+          <button type="button" class="skin-btn" role="radio" aria-checked="false" data-skin="jeruk">
+            <span class="skin-swatch" style="background: #F58A2C;"></span>
+            <span class="skin-label">Yupi Jeruk</span>
+          </button>
+          <button type="button" class="skin-btn" role="radio" aria-checked="false" data-skin="mint">
+            <span class="skin-swatch" style="background: #2FB586;"></span>
+            <span class="skin-label">Jelly Mint</span>
+          </button>
+          <button type="button" class="skin-btn" role="radio" aria-checked="false" data-skin="ubi">
+            <span class="skin-swatch" style="background: #8D5BB8;"></span>
+            <span class="skin-label">Ubi Ungu</span>
+          </button>
+        </div>
+
+        <!-- Tombol Mode & Aksi -->
+        <div class="control-row">
+          <button type="button" id="btn-elastic" class="btn-dock" aria-pressed="false" title="Ubah tingkat kelenturan">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12c2.5-4 5.5 4 8 0s5.5 4 8 0"></path>
+            </svg>
+            <span id="elastic-label">Mode: Kenyal</span>
+          </button>
+
+          <button type="button" id="btn-pin" class="btn-dock" aria-pressed="false" title="Tahan ekor cacing di tempat">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 17v5"></path>
+              <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path>
+            </svg>
+            <span id="pin-label">Paku Ekor</span>
+          </button>
+
+          <button type="button" id="btn-reset" class="btn-dock btn-reset" aria-label="Atur ulang posisi cacing" title="Atur Ulang Cacing">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. KONFIGURASI WARNA & SKIN CACING
+         ======================================================================== */
+      const SKINS = {
+        tanah: {
+          name: 'Cacing Tanah',
+          bodyMain: '#E87A6D',
+          bodyDark: '#C65346',
+          bodyLight: '#F9AEA4',
+          bandColor: '#D65C4E',
+          bandHighlight: '#F5988C',
+          cheekColor: 'rgba(217, 56, 56, 0.35)',
+          particleColors: ['#E87A6D', '#F9AEA4', '#D95338', '#FFF2E6']
+        },
+        jeruk: {
+          name: 'Yupi Jeruk',
+          bodyMain: '#F58A2C',
+          bodyDark: '#CC6610',
+          bodyLight: '#FFC078',
+          bandColor: '#E37214',
+          bandHighlight: '#FFAE52',
+          cheekColor: 'rgba(220, 65, 20, 0.32)',
+          particleColors: ['#F58A2C', '#FFC078', '#FFE066', '#FFF8E7']
+        },
+        mint: {
+          name: 'Jelly Mint',
+          bodyMain: '#2FB586',
+          bodyDark: '#1E8A64',
+          bodyLight: '#7AE3BE',
+          bandColor: '#229B70',
+          bandHighlight: '#67D9B0',
+          cheekColor: 'rgba(235, 95, 120, 0.32)',
+          particleColors: ['#2FB586', '#7AE3BE', '#B8F5DF', '#FFFFFF']
+        },
+        ubi: {
+          name: 'Ubi Ungu',
+          bodyMain: '#8D5BB8',
+          bodyDark: '#683B91',
+          bodyLight: '#C29AE6',
+          bandColor: '#7A48A6',
+          bandHighlight: '#B488DB',
+          cheekColor: 'rgba(232, 93, 145, 0.34)',
+          particleColors: ['#8D5BB8', '#C29AE6', '#E5CFF7', '#FFF5FA']
+        }
+      };
+
+      /* ========================================================================
+         2. MESIN AUDIO PROSEDURAL (WEB AUDIO API)
+         Menghasilkan suara kenyal 'boing', pencetan 'squeak/squish', & dengung melar
+         ======================================================================== */
+      class RubberSoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+          this.stretchOsc = null;
+          this.stretchGain = null;
+          this.stretchFilter = null;
+        }
+
+        ensureContext() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+
+        // Suara saat memencet/mengetuk cacing (squish + squeak kenyal)
+        playPoke(intensity = 1) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+
+          const now = ctx.currentTime;
+          const clamped = Math.min(1.5, Math.max(0.5, intensity));
+
+          // Lapisan 1: Gelembung kenyal (sine pitch naik cepat)
+          const osc1 = ctx.createOscillator();
+          const gain1 = ctx.createGain();
+          osc1.type = 'sine';
+          const baseFreq = 260 + Math.random() * 60;
+          osc1.frequency.setValueAtTime(baseFreq, now);
+          osc1.frequency.exponentialRampToValueAtTime(baseFreq * (1.85 * clamped), now + 0.085);
+          osc1.frequency.exponentialRampToValueAtTime(baseFreq * 1.15, now + 0.16);
+
+          gain1.gain.setValueAtTime(0.001, now);
+          gain1.gain.linearRampToValueAtTime(0.22, now + 0.015);
+          gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+
+          osc1.connect(gain1);
+          gain1.connect(ctx.destination);
+          osc1.start(now);
+          osc1.stop(now + 0.18);
+
+          // Lapisan 2: Decit karet halus (triangle)
+          const osc2 = ctx.createOscillator();
+          const gain2 = ctx.createGain();
+          osc2.type = 'triangle';
+          osc2.frequency.setValueAtTime(520, now + 0.01);
+          osc2.frequency.exponentialRampToValueAtTime(880, now + 0.09);
+
+          gain2.gain.setValueAtTime(0.001, now + 0.01);
+          gain2.gain.linearRampToValueAtTime(0.08, now + 0.03);
+          gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+          osc2.connect(gain2);
+          gain2.connect(ctx.destination);
+          osc2.start(now + 0.01);
+          osc2.stop(now + 0.13);
+        }
+
+        // Mulai suara dengung tegangan karet saat cacing mulai ditarik
+        startStretch() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          this.stopStretch();
+
+          const now = ctx.currentTime;
+          this.stretchOsc = ctx.createOscillator();
+          this.stretchFilter = ctx.createBiquadFilter();
+          this.stretchGain = ctx.createGain();
+
+          this.stretchOsc.type = 'triangle';
+          this.stretchOsc.frequency.setValueAtTime(130, now);
+
+          this.stretchFilter.type = 'lowpass';
+          this.stretchFilter.frequency.setValueAtTime(420, now);
+          this.stretchFilter.Q.setValueAtTime(4, now);
+
+          this.stretchGain.gain.setValueAtTime(0.001, now);
+          this.stretchGain.gain.linearRampToValueAtTime(0.065, now + 0.06);
+
+          this.stretchOsc.connect(this.stretchFilter);
+          this.stretchFilter.connect(this.stretchGain);
+          this.stretchGain.connect(ctx.destination);
+          this.stretchOsc.start(now);
+        }
+
+        // Perbarui nada berdasarkan rasio tarikan (makin melar makin tinggi)
+        updateStretch(stretchRatio) {
+          if (!this.ctx || !this.stretchOsc || !this.stretchGain || !this.enabled) return;
+          const now = this.ctx.currentTime;
+          const clampedRatio = Math.max(1, Math.min(3.5, stretchRatio));
+          const targetFreq = 120 + (clampedRatio - 1) * 145;
+          const targetVol = Math.min(0.11, 0.02 + (clampedRatio - 1) * 0.045);
+
+          this.stretchOsc.frequency.setTargetAtTime(targetFreq, now, 0.04);
+          this.stretchFilter.frequency.setTargetAtTime(360 + (clampedRatio - 1) * 450, now, 0.04);
+          this.stretchGain.gain.setTargetAtTime(targetVol, now, 0.04);
+        }
+
+        stopStretch() {
+          if (this.stretchOsc && this.ctx) {
+            try {
+              const now = this.ctx.currentTime;
+              this.stretchGain.gain.setTargetAtTime(0.0001, now, 0.02);
+              this.stretchOsc.stop(now + 0.06);
+            } catch (e) {}
+          }
+          this.stretchOsc = null;
+          this.stretchGain = null;
+          this.stretchFilter = null;
+        }
+
+        // Suara pantulan karet 'BOING!' saat tarikan dilepas
+        playBoing(stretchRatio = 1.5) {
+          this.stopStretch();
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+
+          const now = ctx.currentTime;
+          const power = Math.min(2.2, Math.max(0.4, stretchRatio - 0.95));
+
+          const osc = ctx.createOscillator();
+          const lfo = ctx.createOscillator();
+          const lfoGain = ctx.createGain();
+          const mainGain = ctx.createGain();
+
+          osc.type = 'sine';
+          const startFreq = 150 + power * 95;
+          const endFreq = 115;
+
+          osc.frequency.setValueAtTime(startFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.42);
+
+          // Efek getaran karet kenyal (vibrato)
+          lfo.type = 'sine';
+          lfo.frequency.setValueAtTime(22, now);
+          lfoGain.gain.setValueAtTime(34 * power, now);
+          lfoGain.gain.exponentialRampToValueAtTime(1, now + 0.4);
+
+          lfo.connect(lfoGain);
+          lfoGain.connect(osc.frequency);
+
+          mainGain.gain.setValueAtTime(0.001, now);
+          mainGain.gain.linearRampToValueAtTime(Math.min(0.26, 0.12 + power * 0.08), now + 0.02);
+          mainGain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+          osc.connect(mainGain);
+          mainGain.connect(ctx.destination);
+
+          osc.start(now);
+          lfo.start(now);
+          osc.stop(now + 0.46);
+          lfo.stop(now + 0.46);
+        }
+      }
+
+      /* ========================================================================
+         3. MESIN FISIKA CACING KENYAL (VERLET CHAIN + VOLUME PRESERVATION)
+         ======================================================================== */
+      const canvas = document.getElementById('worm-canvas');
+      const ctx = canvas.getContext('2d');
+      const sound = new RubberSoundEngine();
+
+      // Elemen UI
+      const brandDot = document.getElementById('brand-dot');
+      const hintText = document.getElementById('hint-text');
+      const stretchMeter = document.getElementById('stretch-meter');
+      const stretchPercent = document.getElementById('stretch-percent');
+      const stretchBarFill = document.getElementById('stretch-bar-fill');
+      const toastMsg = document.getElementById('toast-msg');
+      const btnSound = document.getElementById('btn-sound');
+      const iconSoundOn = document.getElementById('icon-sound-on');
+      const iconSoundOff = document.getElementById('icon-sound-off');
+      const soundLabel = document.getElementById('sound-label');
+      const btnElastic = document.getElementById('btn-elastic');
+      const elasticLabel = document.getElementById('elastic-label');
+      const btnPin = document.getElementById('btn-pin');
+      const pinLabel = document.getElementById('pin-label');
+      const btnReset = document.getElementById('btn-reset');
+      const skinButtons = document.querySelectorAll('.skin-btn');
+
+      // State Aplikasi
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      let currentSkinKey = 'tanah';
+      let isSuperMelar = false; // false = Kenyal (karet padat), true = Super Melar (ekstra panjang)
+      let isTailPinned = false;
+      let pinnedTailPos = { x: 0, y: 0 };
+
+      // Parameter Fisika Cacing
+      const NODE_COUNT = 26;
+      let restSegmentLen = 13;
+      let baseRadius = 21;
+      const nodes = [];
+      const particles = [];
+      const ripples = [];
+
+      // Interaksi Pointer / Sentuhan
+      const pointer = {
+        active: false,
+        id: null,
+        x: width * 0.5,
+        y: height * 0.45,
+        downX: 0,
+        downY: 0,
+        downTime: 0,
+        grabbedIndex: -1,
+        movedDistance: 0
+      };
+
+      // State Ekspresi Cacing
+      const faceState = {
+        shockTimer: 0,
+        blinkTimer: 2.5,
+        isBlinking: false,
+        happyTimer: 0,
+        stretchRatio: 1
+      };
+
+      let toastTimeout = null;
+      function showToast(text) {
+        toastMsg.textContent = text;
+        toastMsg.classList.add('is-visible');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toastMsg.classList.remove('is-visible');
+        }, 1650);
+      }
+
+      // Hitung ukuran proporsional cacing sesuai ukuran layar
+      function computeWormScale() {
+        const minDim = Math.min(width, height);
+        const totalLength = Math.max(230, Math.min(390, minDim * 0.62));
+        restSegmentLen = totalLength / (NODE_COUNT - 1);
+        baseRadius = Math.max(17, Math.min(25, minDim * 0.046));
+      }
+
+      // Inisialisasi posisi awal cacing melengkung lucu di tengah layar
+      function initWorm(keepPosition = false) {
+        computeWormScale();
+        const centerX = width * 0.5;
+        const centerY = height * 0.46;
+        const totalLen = restSegmentLen * (NODE_COUNT - 1);
+
+        if (!keepPosition || nodes.length === 0) {
+          nodes.length = 0;
+          for (let i = 0; i < NODE_COUNT; i++) {
+            const t = i / (NODE_COUNT - 1);
+            const x = centerX - totalLen * 0.5 + t * totalLen;
+            const y = centerY + Math.sin(t * Math.PI * 1.6) * 26;
+            nodes.push({
+              x,
+              y,
+              oldX: x,
+              oldY: y,
+              squish: 0,     // -1 (tertarik tipis) sampai +1.5 (terpencet melebar)
+              squishVel: 0,
+              radius: getBaseNodeRadius(i)
+            });
+          }
+          pinnedTailPos.x = nodes[NODE_COUNT - 1].x;
+          pinnedTailPos.y = nodes[NODE_COUNT - 1].y;
+        }
+      }
+
+      // Profil ketebalan alami cacing dari kepala (index 0) ke ekor (index NODE_COUNT-1)
+      function getBaseNodeRadius(i) {
+        const t = i / (NODE_COUNT - 1);
+        // Kepala bulat montok, badan silinder kenyal, ekor meruncing lembut
+        if (t < 0.14) {
+          const headFactor = 0.88 + Math.sin((t / 0.14) * (Math.PI * 0.5)) * 0.22;
+          return baseRadius * headFactor;
+        }
+        if (t > 0.72) {
+          const tailT = (t - 0.72) / 0.28;
+          return baseRadius * (1.02 - tailT * 0.58);
+        }
+        // Sedikit benjolan clitellum (cincin khas cacing) di sekitar indeks 7-10
+        if (i >= 7 && i <= 10) {
+          return baseRadius * 1.08;
+        }
+        return baseRadius * 1.02;
+      }
+
+      function resizeCanvas() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        computeWormScale();
+        // Pastikan cacing tetap berada dalam batas layar setelah resize
+        const pad = baseRadius + 16;
+        for (let i = 0; i < nodes.length; i++) {
+          nodes[i].x = Math.max(pad, Math.min(width - pad, nodes[i].x));
+          nodes[i].y = Math.max(75, Math.min(height - 135, nodes[i].y));
+        }
+      }
+
+      /* ========================================================================
+         4. PARTIKEL & EFEK PENCETAN (SQUISH RIPPLE)
+         ======================================================================== */
+      function spawnSquishParticles(x, y, count = 10) {
+        const palette = SKINS[currentSkinKey].particleColors;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+          const speed = 2.2 + Math.random() * 4.5;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1.2,
+            radius: 3.5 + Math.random() * 4.5,
+            color: palette[Math.floor(Math.random() * palette.length)],
+            alpha: 1,
+            decay: 0.028 + Math.random() * 0.018
+          });
+        }
+      }
+
+      function triggerPokeAt(x, y, nodeIdx) {
+        // Gelombang penyok & mengembang di titik pencetan
+        for (let i = 0; i < NODE_COUNT; i++) {
+          const dist = Math.abs(i - nodeIdx);
+          if (dist <= 6) {
+            const falloff = Math.cos((dist / 6) * (Math.PI * 0.5));
+            nodes[i].squishVel += falloff * 0.42;
+            // Dorong sedikit menjauh dari jari agar terasa membal
+            const dx = nodes[i].x - x;
+            const dy = nodes[i].y - y;
+            const len = Math.hypot(dx, dy) || 1;
+            nodes[i].oldX -= (dx / len) * falloff * 5.5;
+            nodes[i].oldY -= (dy / len) * falloff * 5.5;
+          }
+        }
+
+        ripples.push({
+          x,
+          y,
+          radius: 10,
+          maxRadius: baseRadius * 2.6,
+          alpha: 0.65
+        });
+
+        spawnSquishParticles(x, y, 11);
+        faceState.shockTimer = 0.55;
+        sound.playPoke(1.1);
+      }
+
+      /* ========================================================================
+         5. INTERAKSI SENTUH & MOUSE (TARIK-TARIK & PENCET-PENCET)
+         ======================================================================== */
+      function findNearestNode(x, y, maxDist = 78) {
+        let bestIdx = -1;
+        let bestDist = maxDist;
+        for (let i = 0; i < NODE_COUNT; i++) {
+          const d = Math.hypot(nodes[i].x - x, nodes[i].y - y);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = i;
+          }
+        }
+        return bestIdx;
+      }
+
+      function onPointerDown(e) {
+        if (pointer.active) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        pointer.active = true;
+        pointer.id = e.pointerId;
+        pointer.x = x;
+        pointer.y = y;
+        pointer.downX = x;
+        pointer.downY = y;
+        pointer.downTime = performance.now();
+        pointer.movedDistance = 0;
+
+        canvas.setPointerCapture(e.pointerId);
+
+        const hitIdx = findNearestNode(x, y, baseRadius * 2.9);
+        if (hitIdx !== -1) {
+          pointer.grabbedIndex = hitIdx;
+          canvas.classList.add('is-grabbing');
+          // Beri efek pencetan awal saat jari menyentuh cacing
+          triggerPokeAt(nodes[hitIdx].x, nodes[hitIdx].y, hitIdx);
+          sound.startStretch();
+        } else {
+          // Jika mengetuk ruang kosong dekat cacing, cacing menoleh & melompat kecil penasaran
+          pointer.grabbedIndex = -1;
+          const head = nodes[0];
+          const dx = x - head.x;
+          const dy = y - head.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          head.oldX -= (dx / dist) * 6;
+          head.oldY -= (dy / dist) * 6;
+          faceState.happyTimer = 0.5;
+        }
+      }
+
+      function onPointerMove(e) {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        if (pointer.active && e.pointerId === pointer.id) {
+          pointer.movedDistance += Math.hypot(x - pointer.x, y - pointer.y);
+          pointer.x = x;
+          pointer.y = y;
+
+          if (pointer.grabbedIndex !== -1) {
+            sound.updateStretch(faceState.stretchRatio);
+          }
+        } else if (!pointer.active) {
+          // Mata cacing tetap mengikuti kursor saat tidak menekan
+          pointer.x = x;
+          pointer.y = y;
+        }
+      }
+
+      function onPointerUp(e) {
+        if (!pointer.active || e.pointerId !== pointer.id) return;
+
+        const elapsed = performance.now() - pointer.downTime;
+        const wasGrabbing = pointer.grabbedIndex !== -1;
+
+        if (wasGrabbing) {
+          // Jika ketukan cepat (pencet-pencet), beri ekstra squish membal
+          if (elapsed < 220 && pointer.movedDistance < 16) {
+            const idx = pointer.grabbedIndex;
+            nodes[idx].squishVel += 0.35;
+            sound.stopStretch();
+          } else {
+            // Jika habis ditarik melar lalu dilepas, bunyikan 'BOING!' karet
+            sound.playBoing(faceState.stretchRatio);
+            if (faceState.stretchRatio > 1.25) {
+              faceState.shockTimer = 0.65;
+              spawnSquishParticles(nodes[pointer.grabbedIndex].x, nodes[pointer.grabbedIndex].y, 8);
+            }
+          }
+        }
+
+        pointer.active = false;
+        pointer.id = null;
+        pointer.grabbedIndex = -1;
+        canvas.classList.remove('is-grabbing');
+
+        // Kembalikan tampilan hint pill
+        hintText.style.display = 'inline';
+        stretchMeter.style.display = 'none';
+      }
+
+      canvas.addEventListener('pointerdown', onPointerDown);
+      canvas.addEventListener('pointermove', onPointerMove);
+      canvas.addEventListener('pointerup', onPointerUp);
+      canvas.addEventListener('pointercancel', onPointerUp);
+
+      /* ========================================================================
+         6. SIMULASI FISIKA VERLET & KONSTRAIN ELASTIS
+         ======================================================================== */
+      let lastTime = performance.now();
+
+      function updatePhysics(dt) {
+        // Update timer ekspresi wajah
+        if (faceState.shockTimer > 0) faceState.shockTimer = Math.max(0, faceState.shockTimer - dt);
+        if (faceState.happyTimer > 0) faceState.happyTimer = Math.max(0, faceState.happyTimer - dt);
+
+        faceState.blinkTimer -= dt;
+        if (faceState.blinkTimer <= 0) {
+          if (!faceState.isBlinking) {
+            faceState.isBlinking = true;
+            faceState.blinkTimer = 0.13;
+          } else {
+            faceState.isBlinking = false;
+            faceState.blinkTimer = 2.2 + Math.random() * 2.8;
+          }
+        }
+
+        // Redaman kecepatan (damping) agar terasa seperti jeli/karet padat
+        const damping = isSuperMelar ? 0.935 : 0.915;
+        const gentleGravity = 0.14; // Gravitasi ringan agar cacing betah di meja
+
+        for (let i = 0; i < NODE_COUNT; i++) {
+          const n = nodes[i];
+
+          // Pegas osilasi squish lokal (pencet-pencet)
+          const squishForce = -0.18 * n.squish - 0.22 * n.squishVel;
+          n.squishVel += squishForce;
+          n.squish += n.squishVel;
+          n.squish = Math.max(-0.55, Math.min(1.3, n.squish));
+
+          // Jika ekor dipaku, kunci node ekor
+          if (isTailPinned && i === NODE_COUNT - 1) {
+            n.x = pinnedTailPos.x;
+            n.y = pinnedTailPos.y;
+            n.oldX = n.x;
+            n.oldY = n.y;
+            continue;
+          }
+
+          const vx = (n.x - n.oldX) * damping;
+          const vy = (n.y - n.oldY) * damping;
+
+          n.oldX = n.x;
+          n.oldY = n.y;
+
+          // Gerakan napas/geliat halus alami saat diam
+          const idleWiggle = Math.sin(performance.now() * 0.003 + i * 0.35) * 0.045;
+
+          n.x += vx;
+          n.y += vy + gentleGravity + idleWiggle;
+        }
+
+        // Tarikan pegas lembut dari jari pengguna (Tarik-Tarik)
+        if (pointer.active && pointer.grabbedIndex !== -1) {
+          const g = nodes[pointer.grabbedIndex];
+          const pullStrength = isSuperMelar ? 0.42 : 0.34;
+          g.x += (pointer.x - g.x) * pullStrength;
+          g.y += (pointer.y - g.y) * pullStrength;
+        }
+
+        // Iterasi Konstrain Jarak & Kekakuan Lentur (Bending Stiffness)
+        const iterations = isSuperMelar ? 10 : 16;
+        // Kekakuan pegas: Mode Kenyal cepat membalikkan bentuk, Mode Super Melar lebih lentur memanjang
+        const stiffness = isSuperMelar ? 0.38 : 0.72;
+        const bendStiffness = isSuperMelar ? 0.045 : 0.11;
+
+        const topLimit = 74;
+        const bottomLimit = height - 132;
+        const sideLimit = 18;
+
+        for (let iter = 0; iter < iterations; iter++) {
+          // 1. Konstrain panjang antar segmen bersebelahan
+          for (let i = 0; i < NODE_COUNT - 1; i++) {
+            const n1 = nodes[i];
+            const n2 = nodes[i + 1];
+
+            const dx = n2.x - n1.x;
+            const dy = n2.y - n1.y;
+            const dist = Math.hypot(dx, dy) || 0.0001;
+            const diff = (dist - restSegmentLen) / dist;
+
+            const offsetX = dx * diff * 0.5 * stiffness;
+            const offsetY = dy * diff * 0.5 * stiffness;
+
+            const pin1 = (pointer.active && pointer.grabbedIndex === i);
+            const pin2 = (pointer.active && pointer.grabbedIndex === i + 1) || (isTailPinned && i + 1 === NODE_COUNT - 1);
+
+            if (!pin1 && !pin2) {
+              n1.x += offsetX;
+              n1.y += offsetY;
+              n2.x -= offsetX;
+              n2.y -= offsetY;
+            } else if (pin1 && !pin2) {
+              n2.x -= offsetX * 1.85;
+              n2.y -= offsetY * 1.85;
+            } else if (!pin1 && pin2) {
+              n1.x += offsetX * 1.85;
+              n1.y += offsetY * 1.85;
+            }
+          }
+
+          // 2. Konstrain kelenturan (skip-1 node) agar tubuh cacing melengkung mulus & tidak terlipat tajam
+          const targetSkipLen = restSegmentLen * 1.98;
+          for (let i = 0; i < NODE_COUNT - 2; i++) {
+            const n1 = nodes[i];
+            const n3 = nodes[i + 2];
+            const dx = n3.x - n1.x;
+            const dy = n3.y - n1.y;
+            const dist = Math.hypot(dx, dy) || 0.0001;
+            if (dist < targetSkipLen) {
+              const diff = (dist - targetSkipLen) / dist;
+              const ox = dx * diff * 0.5 * bendStiffness;
+              const oy = dy * diff * 0.5 * bendStiffness;
+              if (!(pointer.active && pointer.grabbedIndex === i)) {
+                n1.x += ox;
+                n1.y += oy;
+              }
+              if (!(isTailPinned && i + 2 === NODE_COUNT - 1)) {
+                n3.x -= ox;
+                n3.y -= oy;
+              }
+            }
+          }
+
+          // 3. Pantulan batas area bermain
+          for (let i = 0; i < NODE_COUNT; i++) {
+            const n = nodes[i];
+            const r = n.radius || baseRadius;
+            if (n.x < sideLimit + r) {
+              n.x = sideLimit + r;
+            } else if (n.x > width - sideLimit - r) {
+              n.x = width - sideLimit - r;
+            }
+
+            if (n.y < topLimit + r) {
+              n.y = topLimit + r;
+            } else if (n.y > bottomLimit - r) {
+              n.y = bottomLimit - r;
+              // Gesekan lantai meja halus
+              n.oldX += (n.x - n.oldX) * 0.12;
+            }
+          }
+        }
+
+        // Hitung total panjang aktual untuk Volume Preservation (tarik = kurus, tekan = gemuk)
+        let totalCurrentLen = 0;
+        const segmentStretches = new Array(NODE_COUNT).fill(1);
+
+        for (let i = 0; i < NODE_COUNT - 1; i++) {
+          const d = Math.hypot(nodes[i + 1].x - nodes[i].x, nodes[i + 1].y - nodes[i].y);
+          totalCurrentLen += d;
+          const ratio = d / restSegmentLen;
+          segmentStretches[i] = (segmentStretches[i] + ratio) * 0.5;
+          segmentStretches[i + 1] = ratio;
+        }
+
+        const restTotalLen = restSegmentLen * (NODE_COUNT - 1);
+        faceState.stretchRatio = totalCurrentLen / restTotalLen;
+
+        // Perbarui ketebalan tiap segmen berdasarkan hukum kekekalan volume + efek pencet
+        for (let i = 0; i < NODE_COUNT; i++) {
+          const localStretch = Math.max(0.55, Math.min(3.4, segmentStretches[i]));
+          // Rumus volume konstan: radius berbanding terbalik dengan akar peregangan
+          const volumeFactor = Math.pow(1 / localStretch, 0.44);
+          const squishFactor = 1 + nodes[i].squish * 0.36;
+          const targetR = getBaseNodeRadius(i) * volumeFactor * squishFactor;
+          nodes[i].radius += (targetR - nodes[i].radius) * 0.45;
+        }
+
+        // Perbarui meteran kelenturan di UI jika sedang ditarik
+        if (pointer.active && pointer.grabbedIndex !== -1) {
+          hintText.style.display = 'none';
+          stretchMeter.style.display = 'inline-flex';
+          const pct = Math.round(faceState.stretchRatio * 100);
+          stretchPercent.textContent = `Melar ${pct}%`;
+          const barPct = Math.min(100, Math.max(8, ((faceState.stretchRatio - 0.9) / 1.6) * 100));
+          stretchBarFill.style.width = `${barPct}%`;
+        }
+
+        // Perbarui partikel & riak pencetan
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.16;
+          p.alpha -= p.decay;
+          if (p.alpha <= 0) particles.splice(i, 1);
+        }
+
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const r = ripples[i];
+          r.radius += (r.maxRadius - r.radius) * 0.18;
+          r.alpha -= 0.045;
+          if (r.alpha <= 0) ripples.splice(i, 1);
+        }
+      }
+
+      /* ========================================================================
+         7. RENDERING VISUAL STUDIO-GRADE (GLOSSY RUBBER, SEGMENTS & EKSPRESI)
+         ======================================================================== */
+      function render() {
+        ctx.clearRect(0, 0, width, height);
+
+        const skin = SKINS[currentSkinKey];
+
+        // 1. Gambar pin penahan ekor jika Mode Paku Ekor aktif
+        if (isTailPinned) {
+          const tail = nodes[NODE_COUNT - 1];
+          // Lingkaran target di alas meja
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(tail.x, tail.y, 16, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(217, 83, 56, 0.16)';
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = '#D95338';
+          ctx.setLineDash([3, 3]);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 2. Bayangan lembut di atas alas meja
+        ctx.save();
+        for (let i = NODE_COUNT - 1; i >= 0; i--) {
+          const n = nodes[i];
+          ctx.beginPath();
+          ctx.arc(n.x + 4, n.y + 12, n.radius * 0.96, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(29, 26, 23, 0.075)';
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // 3. Garis tepi (outline) luar tubuh cacing agar kontras tajam & menggemaskan
+        ctx.save();
+        for (let i = NODE_COUNT - 1; i >= 0; i--) {
+          const n = nodes[i];
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.radius + 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#1D1A17';
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // 4. Tubuh utama cacing dengan gradasi 3D kenyal & cincin clitellum
+        for (let i = NODE_COUNT - 1; i >= 0; i--) {
+          const n = nodes[i];
+          const isBand = i >= 7 && i <= 10;
+
+          const grad = ctx.createRadialGradient(
+            n.x - n.radius * 0.32,
+            n.y - n.radius * 0.35,
+            n.radius * 0.1,
+            n.x,
+            n.y,
+            n.radius
+          );
+
+          if (isBand) {
+            grad.addColorStop(0, skin.bandHighlight);
+            grad.addColorStop(0.55, skin.bandColor);
+            grad.addColorStop(1, skin.bodyDark);
+          } else {
+            grad.addColorStop(0, skin.bodyLight);
+            grad.addColorStop(0.55, skin.bodyMain);
+            grad.addColorStop(1, skin.bodyDark);
+          }
+
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          // Garis lipatan segmen halus setiap 2 node
+          if (i > 1 && i < NODE_COUNT - 1 && i % 2 === 0) {
+            const prev = nodes[i - 1];
+            const angle = Math.atan2(n.y - prev.y, n.x - prev.x);
+            ctx.save();
+            ctx.translate(n.x, n.y);
+            ctx.rotate(angle);
+            ctx.beginPath();
+            ctx.arc(0, 0, n.radius * 0.86, -Math.PI * 0.42, Math.PI * 0.42);
+            ctx.strokeStyle = 'rgba(29, 26, 23, 0.14)';
+            ctx.lineWidth = 1.6;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // 5. Kilau cahaya karet/permen jeli (Specular Highlight) sepanjang punggung cacing
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (let i = 0; i < NODE_COUNT - 1; i++) {
+          const n = nodes[i];
+          const hx = n.x - n.radius * 0.28;
+          const hy = n.y - n.radius * 0.34;
+          if (i === 0) ctx.moveTo(hx, hy);
+          else ctx.lineTo(hx, hy);
+        }
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+        ctx.lineWidth = Math.max(3, baseRadius * 0.22);
+        ctx.stroke();
+        ctx.restore();
+
+        // 6. Gambar kepala & ekspresi wajah cacing yang hidup
+        drawWormFace(skin);
+
+        // 7. Gambar kepala paku merah di ekor jika Paku Ekor aktif
+        if (isTailPinned) {
+          drawTailPin(nodes[NODE_COUNT - 1]);
+        }
+
+        // 8. Garis pegas elastis visual saat jari menarik cacing cukup jauh
+        if (pointer.active && pointer.grabbedIndex !== -1) {
+          const grabbed = nodes[pointer.grabbedIndex];
+          const pullDist = Math.hypot(pointer.x - grabbed.x, pointer.y - grabbed.y);
+          if (pullDist > 12) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(grabbed.x, grabbed.y);
+            ctx.lineTo(pointer.x, pointer.y);
+            ctx.strokeStyle = 'rgba(217, 83, 56, 0.45)';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([5, 5]);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(pointer.x, pointer.y, 7, 0, Math.PI * 2);
+            ctx.fillStyle = '#D95338';
+            ctx.fill();
+            ctx.strokeStyle = '#1D1A17';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([]);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // 9. Gambar riak pencetan & partikel lucu
+        for (const r of ripples) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(255, 255, 255, ${r.alpha})`;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        for (const p of particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+          ctx.strokeStyle = '#1D1A17';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function drawWormFace(skin) {
+        const head = nodes[0];
+        const neck = nodes[1];
+        // Arah hadap kepala berlawanan dengan vektor dari kepala ke leher
+        const headAngle = Math.atan2(head.y - neck.y, head.x - neck.x);
+
+        const isStretchedHard = faceState.stretchRatio > 1.32;
+        const isShocked = faceState.shockTimer > 0 || isStretchedHard;
+
+        ctx.save();
+        ctx.translate(head.x, head.y);
+        ctx.rotate(headAngle);
+
+        const r = head.radius;
+
+        // Pipi merona menggemaskan
+        ctx.fillStyle = skin.cheekColor;
+        ctx.beginPath();
+        ctx.ellipse(r * 0.08, -r * 0.56, r * 0.24, r * 0.15, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(r * 0.08, r * 0.56, r * 0.24, r * 0.15, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Posisi kedua mata googly
+        const eyeX = r * 0.24;
+        const eyeSpread = r * 0.42;
+        const eyeRadius = isShocked ? r * 0.34 : r * 0.28;
+
+        const eyes = [
+          { x: eyeX, y: -eyeSpread },
+          { x: eyeX, y: eyeSpread }
+        ];
+
+        // Arah pandangan pupil menuju pointer/jari
+        const worldToLocalAngle = Math.atan2(pointer.y - head.y, pointer.x - head.x) - headAngle;
+        const lookDist = Math.min(eyeRadius * 0.36, Math.hypot(pointer.x - head.x, pointer.y - head.y) * 0.03);
+
+        for (const eye of eyes) {
+          if (faceState.isBlinking && !isShocked) {
+            // Garis mata berkedip lucu
+            ctx.beginPath();
+            ctx.moveTo(eye.x, eye.y - eyeRadius * 0.65);
+            ctx.lineTo(eye.x, eye.y + eyeRadius * 0.65);
+            ctx.strokeStyle = '#1D1A17';
+            ctx.lineWidth = 2.4;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          } else {
+            // Bola mata putih
+            ctx.beginPath();
+            ctx.arc(eye.x, eye.y, eyeRadius, 0, Math.PI * 2);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fill();
+            ctx.strokeStyle = '#1D1A17';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Pupil hitam mengikuti jari
+            const px = eye.x + Math.cos(worldToLocalAngle) * lookDist;
+            const py = eye.y + Math.sin(worldToLocalAngle) * lookDist;
+            const pupilR = isShocked ? eyeRadius * 0.42 : eyeRadius * 0.52;
+
+            ctx.beginPath();
+            ctx.arc(px, py, pupilR, 0, Math.PI * 2);
+            ctx.fillStyle = '#1D1A17';
+            ctx.fill();
+
+            // Kilau mata
+            ctx.beginPath();
+            ctx.arc(px - pupilR * 0.3, py - pupilR * 0.3, pupilR * 0.32, 0, Math.PI * 2);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fill();
+          }
+        }
+
+        // Mulut ekspresif (terkejut 'O' saat ditarik/dipencet, senyum imut saat santai)
+        const mouthX = r * 0.54;
+        if (isShocked) {
+          ctx.beginPath();
+          ctx.ellipse(mouthX, 0, r * 0.18, r * 0.22, 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#6B1D1D';
+          ctx.fill();
+          ctx.strokeStyle = '#1D1A17';
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(mouthX - r * 0.08, 0, r * 0.22, -Math.PI * 0.36, Math.PI * 0.36);
+          ctx.strokeStyle = '#1D1A17';
+          ctx.lineWidth = 2.2;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function drawTailPin(tailNode) {
+        ctx.save();
+        ctx.translate(tailNode.x, tailNode.y);
+
+        // Jarum paku
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -14);
+        ctx.strokeStyle = '#1D1A17';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Kepala paku merah bundar
+        ctx.beginPath();
+        ctx.arc(0, -16, 7.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#D95338';
+        ctx.fill();
+        ctx.strokeStyle = '#1D1A17';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // Kilau kepala paku
+        ctx.beginPath();
+        ctx.arc(-2.5, -18.5, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      /* ========================================================================
+         8. LOOP ANIMASI & EVENT KONTROL UI
+         ======================================================================== */
+      function animate(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        updatePhysics(dt);
+        render();
+        requestAnimationFrame(animate);
+      }
+
+      // Pemilih Varian Cacing
+      skinButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const selected = btn.getAttribute('data-skin');
+          if (!SKINS[selected]) return;
+
+          currentSkinKey = selected;
+          skinButtons.forEach((b) => b.setAttribute('aria-checked', b === btn ? 'true' : 'false'));
+          brandDot.style.backgroundColor = SKINS[selected].bodyMain;
+
+          // Efek pencetan ceria saat ganti warna
+          const midIdx = Math.floor(NODE_COUNT * 0.45);
+          triggerPokeAt(nodes[midIdx].x, nodes[midIdx].y, midIdx);
+          showToast(`Varian: ${SKINS[selected].name}`);
+        });
+      });
+
+      // Toggle Mode Kenyal vs Super Melar
+      btnElastic.addEventListener('click', () => {
+        isSuperMelar = !isSuperMelar;
+        btnElastic.setAttribute('aria-pressed', isSuperMelar ? 'true' : 'false');
+        btnElastic.classList.toggle('is-active-coral', isSuperMelar);
+        elasticLabel.textContent = isSuperMelar ? 'Mode: Melar' : 'Mode: Kenyal';
+
+        const head = nodes[0];
+        triggerPokeAt(head.x, head.y, 1);
+        showToast(isSuperMelar ? 'Mode Super Melar aktif!' : 'Mode Kenyal Karet aktif!');
+      });
+
+      // Toggle Paku Ekor
+      btnPin.addEventListener('click', () => {
+        isTailPinned = !isTailPinned;
+        btnPin.setAttribute('aria-pressed', isTailPinned ? 'true' : 'false');
+        btnPin.classList.toggle('is-active-olive', isTailPinned);
+        pinLabel.textContent = isTailPinned ? 'Ekor Dipaku' : 'Paku Ekor';
+
+        const tail = nodes[NODE_COUNT - 1];
+        if (isTailPinned) {
+          pinnedTailPos.x = tail.x;
+          pinnedTailPos.y = tail.y;
+          sound.playPoke(1.25);
+          spawnSquishParticles(tail.x, tail.y, 7);
+          showToast('Ekor dipaku! Tarik kepalanya jauh-jauh');
+        } else {
+          sound.playBoing(1.3);
+          showToast('Paku ekor dilepas');
+        }
+      });
+
+      // Tombol Reset Posisi Cacing
+      btnReset.addEventListener('click', () => {
+        isTailPinned = false;
+        btnPin.setAttribute('aria-pressed', 'false');
+        btnPin.classList.remove('is-active-olive');
+        pinLabel.textContent = 'Paku Ekor';
+
+        initWorm(false);
+        sound.playBoing(1.5);
+        const mid = nodes[Math.floor(NODE_COUNT / 2)];
+        spawnSquishParticles(mid.x, mid.y, 14);
+        showToast('Cacing kembali segar!');
+      });
+
+      // Tombol Suara
+      btnSound.addEventListener('click', () => {
+        sound.enabled = !sound.enabled;
+        btnSound.setAttribute('aria-pressed', sound.enabled ? 'true' : 'false');
+        iconSoundOn.style.display = sound.enabled ? 'block' : 'none';
+        iconSoundOff.style.display = sound.enabled ? 'none' : 'block';
+        soundLabel.textContent = sound.enabled ? 'Suara' : 'Senyap';
+
+        if (sound.enabled) {
+          sound.playPoke(1.0);
+          showToast('Efek suara kenyal aktif');
+        } else {
+          sound.stopStretch();
+          showToast('Suara dimatikan');
+        }
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // Mulai Aplikasi Saat Halaman Siap
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        initWorm(false);
+        lastTime = performance.now();
+        requestAnimationFrame(animate);
+      });
+    })();
+  </script>
+</body>
+</html>
