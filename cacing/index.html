@@ -80,6 +80,16 @@
       cursor: grabbing;
     }
 
+    /* Grup Atas: Header + Indikator tepat di bawahnya */
+    .top-cluster {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+
     /* Header Melayang Ringkas */
     .top-bar {
       position: relative;
@@ -88,7 +98,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: max(12px, env(safe-area-inset-top)) 14px 8px;
+      padding: max(12px, env(safe-area-inset-top)) 14px 2px;
       pointer-events: none;
     }
 
@@ -186,13 +196,13 @@
       flex-shrink: 0;
     }
 
-    /* Lencana Status Melayang (Petunjuk Interaksi & Meteran Melar) */
+    /* Lencana Status Melayang (Tepat di bawah kartu judul, tengah atas) */
     .status-strip {
       position: relative;
       z-index: 8;
       display: flex;
       justify-content: center;
-      padding: 0 14px;
+      padding: 2px 14px 0;
       pointer-events: none;
     }
 
@@ -379,7 +389,7 @@
     /* Toast Notifikasi Singkat */
     .toast-msg {
       position: fixed;
-      top: 72px;
+      top: 112px;
       left: 50%;
       transform: translateX(-50%) translateY(-10px);
       background: var(--ink-primary);
@@ -403,7 +413,7 @@
     /* Peningkatan Tata Letak Tablet & Desktop (min-width: 768px) */
     @media (min-width: 768px) {
       .top-bar {
-        padding: 18px 24px 8px;
+        padding: 18px 24px 4px;
       }
 
       .brand-title {
@@ -412,6 +422,10 @@
 
       .brand-sub {
         font-size: 0.78rem;
+      }
+
+      .toast-msg {
+        top: 124px;
       }
 
       .bottom-dock-wrap {
@@ -441,50 +455,52 @@
     <!-- Kanvas Interaktif Cacing Kenyal -->
     <canvas id="worm-canvas" aria-label="Area bermain cacing kenyal yang bisa dipencet dan ditarik"></canvas>
 
-    <!-- Header Atas -->
-    <header class="top-bar">
-      <div class="brand-badge">
-        <span class="brand-dot" id="brand-dot"></span>
-        <div>
-          <h1 class="brand-title">Cacing Kenyal</h1>
-          <p class="brand-sub">Pencet-pencet &amp; tarik sepuasnya</p>
+    <!-- Grup Header Atas & Indikator -->
+    <div class="top-cluster">
+      <header class="top-bar">
+        <div class="brand-badge">
+          <span class="brand-dot" id="brand-dot"></span>
+          <div>
+            <h1 class="brand-title">Cacing Kenyal</h1>
+            <p class="brand-sub">Pencet-pencet &amp; tarik sepuasnya</p>
+          </div>
         </div>
-      </div>
 
-      <div class="top-actions">
-        <button
-          type="button"
-          id="btn-sound"
-          class="btn-tactile is-olive"
-          aria-pressed="true"
-          aria-label="Suara efek karet"
-          title="Suara Efek Karet"
-        >
-          <svg id="icon-sound-on" class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-          </svg>
-          <svg id="icon-sound-off" class="btn-icon" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <line x1="23" y1="9" x2="17" y2="15"></line>
-            <line x1="17" y1="9" x2="23" y2="15"></line>
-          </svg>
-          <span id="sound-label">Suara</span>
-        </button>
-      </div>
-    </header>
+        <div class="top-actions">
+          <button
+            type="button"
+            id="btn-sound"
+            class="btn-tactile is-olive"
+            aria-pressed="true"
+            aria-label="Suara efek karet"
+            title="Suara Efek Karet"
+          >
+            <svg id="icon-sound-on" class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg id="icon-sound-off" class="btn-icon" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+            <span id="sound-label">Suara</span>
+          </button>
+        </div>
+      </header>
 
-    <!-- Strip Petunjuk & Indikator Kelenturan -->
-    <div class="status-strip">
-      <div class="hint-pill" id="hint-pill">
-        <span id="hint-text">Ketuk untuk memencet, tahan &amp; geser untuk menarik</span>
-        <span class="stretch-meter" id="stretch-meter" style="display:none;">
-          <span id="stretch-percent">100%</span>
-          <span class="stretch-bar-wrap">
-            <span class="stretch-bar-fill" id="stretch-bar-fill"></span>
+      <!-- Strip Petunjuk & Indikator Kelenturan -->
+      <div class="status-strip">
+        <div class="hint-pill" id="hint-pill">
+          <span id="hint-text">Ketuk untuk memencet, tahan &amp; geser untuk menarik</span>
+          <span class="stretch-meter" id="stretch-meter" style="display:none;">
+            <span id="stretch-percent">100%</span>
+            <span class="stretch-bar-wrap">
+              <span class="stretch-bar-fill" id="stretch-bar-fill"></span>
+            </span>
           </span>
-        </span>
+        </div>
       </div>
     </div>
 
@@ -501,11 +517,11 @@
             <span class="skin-label">Normal</span>
           </button>
           <button type="button" class="skin-btn" role="radio" aria-checked="false" data-skin="jeruk">
-            <span class="skin-swatch" style="background: #F58A2C;"></span>
+            <span class="skin-swatch" style="background: #F2C927;"></span>
             <span class="skin-label">Air Cacing</span>
           </button>
           <button type="button" class="skin-btn" role="radio" aria-checked="false" data-skin="mint">
-            <span class="skin-swatch" style="background: #FAF9F6;"></span>
+            <span class="skin-swatch" style="background: #F2EFE4;"></span>
             <span class="skin-label">Air Cacing V2</span>
           </button>
           <button type="button" class="skin-btn" role="radio" aria-checked="false" data-skin="ubi">
@@ -547,11 +563,11 @@
       'use strict';
 
       /* ========================================================================
-         1. KONFIGURASI WARNA & SKIN CACING
+1. KONFIGURASI WARNA & SKIN CACING
          ======================================================================== */
       const SKINS = {
         tanah: {
-          name: 'Cacing Tanah',
+          name: 'Normal',
           bodyMain: '#E87A6D',
           bodyDark: '#C65346',
           bodyLight: '#F9AEA4',
@@ -561,27 +577,27 @@
           particleColors: ['#E87A6D', '#F9AEA4', '#D95338', '#FFF2E6']
         },
         jeruk: {
-          name: 'Yupi Jeruk',
-          bodyMain: '#F58A2C',
-          bodyDark: '#CC6610',
-          bodyLight: '#FFC078',
-          bandColor: '#E37214',
-          bandHighlight: '#FFAE52',
-          cheekColor: 'rgba(220, 65, 20, 0.32)',
-          particleColors: ['#F58A2C', '#FFC078', '#FFE066', '#FFF8E7']
+          name: 'Air Cacing',
+          bodyMain: '#F2C927',
+          bodyDark: '#C49A0E',
+          bodyLight: '#FDF1A8',
+          bandColor: '#DFB416',
+          bandHighlight: '#FCE77D',
+          cheekColor: 'rgba(220, 110, 30, 0.30)',
+          particleColors: ['#F2C927', '#FDF1A8', '#FCE77D', '#FFFDF0']
         },
         mint: {
-          name: 'Jelly Mint',
-          bodyMain: '#2FB586',
-          bodyDark: '#1E8A64',
-          bodyLight: '#7AE3BE',
-          bandColor: '#229B70',
-          bandHighlight: '#67D9B0',
-          cheekColor: 'rgba(235, 95, 120, 0.32)',
-          particleColors: ['#2FB586', '#7AE3BE', '#B8F5DF', '#FFFFFF']
+          name: 'Air Cacing V2',
+          bodyMain: '#F2EFE4',
+          bodyDark: '#CBC5B4',
+          bodyLight: '#FFFFFF',
+          bandColor: '#E3DFD0',
+          bandHighlight: '#FFFFFF',
+          cheekColor: 'rgba(235, 130, 145, 0.28)',
+          particleColors: ['#FFFFFF', '#F2EFE4', '#E3DFD0', '#FAF8F2']
         },
         ubi: {
-          name: 'Ubi Ungu',
+          name: 'Ubi Cilembu',
           bodyMain: '#8D5BB8',
           bodyDark: '#683B91',
           bodyLight: '#C29AE6',
@@ -593,7 +609,7 @@
       };
 
       /* ========================================================================
-         2. MESIN AUDIO PROSEDURAL (WEB AUDIO API)
+2. MESIN AUDIO PROSEDURAL (WEB AUDIO API)
          Menghasilkan suara kenyal 'boing', pencetan 'squeak/squish', & dengung melar
          ======================================================================== */
       class RubberSoundEngine {
@@ -760,7 +776,7 @@
       }
 
       /* ========================================================================
-         3. MESIN FISIKA CACING KENYAL (VERLET CHAIN + VOLUME PRESERVATION)
+3. MESIN FISIKA CACING KENYAL (VERLET CHAIN + VOLUME PRESERVATION)
          ======================================================================== */
       const canvas = document.getElementById('worm-canvas');
       const ctx = canvas.getContext('2d');
@@ -903,12 +919,12 @@
         const pad = baseRadius + 16;
         for (let i = 0; i < nodes.length; i++) {
           nodes[i].x = Math.max(pad, Math.min(width - pad, nodes[i].x));
-          nodes[i].y = Math.max(75, Math.min(height - 135, nodes[i].y));
+          nodes[i].y = Math.max(108, Math.min(height - 135, nodes[i].y));
         }
       }
 
       /* ========================================================================
-         4. PARTIKEL & EFEK PENCETAN (SQUISH RIPPLE)
+4. PARTIKEL & EFEK PENCETAN (SQUISH RIPPLE)
          ======================================================================== */
       function spawnSquishParticles(x, y, count = 10) {
         const palette = SKINS[currentSkinKey].particleColors;
@@ -958,7 +974,7 @@
       }
 
       /* ========================================================================
-         5. INTERAKSI SENTUH & MOUSE (TARIK-TARIK & PENCET-PENCET)
+5. INTERAKSI SENTUH & MOUSE (TARIK-TARIK & PENCET-PENCET)
          ======================================================================== */
       function findNearestNode(x, y, maxDist = 78) {
         let bestIdx = -1;
@@ -1068,7 +1084,7 @@
       canvas.addEventListener('pointercancel', onPointerUp);
 
       /* ========================================================================
-         6. SIMULASI FISIKA VERLET & KONSTRAIN ELASTIS
+6. SIMULASI FISIKA VERLET & KONSTRAIN ELASTIS
          ======================================================================== */
       let lastTime = performance.now();
 
@@ -1137,7 +1153,7 @@
         const stiffness = isSuperMelar ? 0.38 : 0.72;
         const bendStiffness = isSuperMelar ? 0.045 : 0.11;
 
-        const topLimit = 74;
+        const topLimit = 108;
         const bottomLimit = height - 132;
         const sideLimit = 18;
 
@@ -1269,7 +1285,7 @@
       }
 
       /* ========================================================================
-         7. RENDERING VISUAL STUDIO-GRADE (GLOSSY RUBBER, SEGMENTS & EKSPRESI)
+7. RENDERING VISUAL STUDIO-GRADE (GLOSSY RUBBER, SEGMENTS & EKSPRESI)
          ======================================================================== */
       function render() {
         ctx.clearRect(0, 0, width, height);
@@ -1564,7 +1580,7 @@
       }
 
       /* ========================================================================
-         8. LOOP ANIMASI & EVENT KONTROL UI
+8. LOOP ANIMASI & EVENT KONTROL UI
          ======================================================================== */
       function animate(now) {
         const dt = Math.min(0.05, (now - lastTime) / 1000);
